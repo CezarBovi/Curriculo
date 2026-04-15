@@ -10,7 +10,7 @@ class TelaDetalhes extends StatefulWidget {
 }
 
 class _TelaDetalhesState extends State<TelaDetalhes> {
-  // Listas simplificadas
+  // Listas de dados
   final List<String> projetos = [
     "Campo Minado em Dart",
     "PI Grupo 2 Segundo Ano",
@@ -114,7 +114,6 @@ class _TelaDetalhesState extends State<TelaDetalhes> {
     );
   }
 
-  // Função para criar os botões do menu centralizados
   Widget _botaoMenu(String texto, IconData icone, VoidCallback acao) {
     return Card(
       elevation: 2,
@@ -133,7 +132,8 @@ class _TelaDetalhesState extends State<TelaDetalhes> {
   }
 }
 
-class TelaListaSimples extends StatelessWidget {
+// Tela de Lista com funcionalidade de excluir
+class TelaListaSimples extends StatefulWidget {
   final String titulo;
   final List<String> itens;
   final IconData icone;
@@ -145,24 +145,35 @@ class TelaListaSimples extends StatelessWidget {
   });
 
   @override
+  State<TelaListaSimples> createState() => _TelaListaSimplesState();
+}
+
+class _TelaListaSimplesState extends State<TelaListaSimples> {
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(titulo),
+        title: Text(widget.titulo),
         centerTitle: true,
         backgroundColor: Colors.blue,
       ),
       body: Center(
-        // Centraliza a lista na tela
-        child: itens.isEmpty
+        child: widget.itens.isEmpty
             ? Text("Nenhum item cadastrado.")
             : ListView.builder(
                 padding: EdgeInsets.all(15),
-                itemCount: itens.length,
+                itemCount: widget.itens.length,
                 itemBuilder: (context, index) {
-                  return Card(
+                  return Dismissible(
+                    key: Key(widget.itens[index]),
+                    onDismissed: (direction) => {
+                      setState(() {
+                        widget.itens.removeAt(index);
+                      }),
+                    },
                     child: ListTile(
-                      title: Text(itens[index], textAlign: TextAlign.center),
+                      leading: Icon(widget.icone, color: Colors.blue),
+                      title: Text(widget.itens[index]),
                     ),
                   );
                 },
@@ -188,8 +199,7 @@ class TelaFormulario extends StatelessWidget {
       body: Padding(
         padding: EdgeInsets.all(20),
         child: Column(
-          mainAxisAlignment:
-              MainAxisAlignment.center, // Centraliza os campos na tela
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             _campoTexto(controllerEscolaridade, "Escolaridade"),
             SizedBox(height: 15),
@@ -217,7 +227,7 @@ class TelaFormulario extends StatelessWidget {
   Widget _campoTexto(TextEditingController controller, String label) {
     return TextField(
       controller: controller,
-      textAlign: TextAlign.center, // Texto centralizado dentro do campo
+      textAlign: TextAlign.center,
       decoration: InputDecoration(
         labelText: label,
         alignLabelWithHint: true,
